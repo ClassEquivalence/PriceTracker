@@ -6,7 +6,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
 {
     public enum FullCycleStopReason
     {
-        SuccesfullyCompleted, UnhandleableError
+        SuccesfullyCompleted, UnhandleableError, CancellationWasRequested
     }
     public class FullCycleService
     {
@@ -24,6 +24,9 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
         public async Task<FullCycleStopReason> StartFullCycleAnewAsync(CancellationToken cancellationToken)
         {
             await _catalogTreeRepository.RecreateTreeAsync();
+            if (cancellationToken.IsCancellationRequested)
+                return FullCycleStopReason.CancellationWasRequested;
+
             return await ProcessFullCycle(cancellationToken);
         }
 
@@ -41,7 +44,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
             }
             else
             {
-                var cycleResult = await _citilinkExecutor.ExecutePartialCycleAsync(quota);
+                var cycleResult = await _citilinkExecutor.ExecutePartialCycleAsync(quota, cancellationToken);
                 await _cycleControlRepository.RegisterSpentRequestsAsync(cycleResult.requestsSpent);
                 return cycleResult.stopReason;
             }
@@ -65,6 +68,9 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
 
                     case PartialCycleStopReason.UnallowedResponse:
                         return FullCycleStopReason.UnhandleableError;
+
+                    case PartialCycleStopReason.CancellationRequested:
+                        return FullCycleStopReason.CancellationWasRequested;
 
                     default:
                         throw new InvalidOperationException();

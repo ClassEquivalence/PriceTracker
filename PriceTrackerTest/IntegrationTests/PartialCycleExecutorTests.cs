@@ -25,7 +25,9 @@ namespace PriceTrackerTest.IntegrationTests
         [Fact]
         public async Task Executor_Executes()
         {
-            var partialCycleResult = await _executor.ExecutePartialCycleAsync(5);
+            CancellationTokenSource tokenSource = new();
+            var token = tokenSource.Token;
+            var partialCycleResult = await _executor.ExecutePartialCycleAsync(5, token);
             _logger?.LogInformation($"Cycle result is {partialCycleResult.stopReason}");
         }
     }

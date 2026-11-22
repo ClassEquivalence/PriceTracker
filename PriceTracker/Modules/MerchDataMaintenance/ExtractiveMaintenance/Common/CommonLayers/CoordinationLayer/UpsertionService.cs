@@ -7,14 +7,28 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
     {
         private readonly FullCycleService _citilinkExecutor;
         private readonly ICitilinkCycleControlRepositoryAdapter _cycleControlRepository;
+        private Task? upsertionProcessingTask;
+        private CancellationTokenSource _cancellationTokenController;
+
         public UpsertionService(FullCycleService citilinkExecutor,
             ICitilinkCycleControlRepositoryAdapter cycleControlRepository)
         {
             _citilinkExecutor = citilinkExecutor;
             _cycleControlRepository = cycleControlRepository;
+            _cancellationTokenController = new();
         }
 
         public async Task ProcessUpsertion()
+        {
+            _cancellationTokenController = new();
+            var token = _cancellationTokenController.Token;
+            upsertionProcessingTask = ProcessUpsertionInnerlyAsync(token);
+            await upsertionProcessingTask;
+        }
+        
+
+
+        private async Task ProcessUpsertionInnerlyAsync(CancellationToken cancellationToken)
         {
             bool cycleFinished = false;
             while (true)
@@ -24,11 +38,11 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                 {
                     var allowedTime = await _cycleControlRepository.GetAllowedCycleStartTime();
                     await WaitUntilTime.WaitUntil(allowedTime.fullAvailableAt);
-                    stopReason = await _citilinkExecutor.StartFullCycleAnewAsync();
+                    stopReason = await _citilinkExecutor.StartFullCycleAnewAsync(cancellationToken);
                 }
                 else
                 {
-                    stopReason = await _citilinkExecutor.ContinueFullCycleAsync();
+                    stopReason = await _citilinkExecutor.ContinueFullCycleAsync(cancellationToken);
                 }
                 switch (stopReason)
                 {
@@ -41,9 +55,14 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
             }
         }
 
-        public async Task StopProcessingUpsertion()
+        public async Task StopUpsertionProcessing()
         {
-            throw new NotImplementedException();
+            _cancellationTokenController.Cancel();
+            if(upsertionProcessingTask != null && !upsertionProcessingTask.IsCanceled
+                && !upsertionProcessingTask.IsCompleted && !upsertionProcessingTask.IsFaulted)
+            {
+                await upsertionProcessingTask;
+            }
         }
 
     }

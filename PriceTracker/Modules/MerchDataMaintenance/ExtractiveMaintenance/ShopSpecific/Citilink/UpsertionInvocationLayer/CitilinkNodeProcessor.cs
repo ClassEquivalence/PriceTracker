@@ -9,7 +9,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 {
     public enum NodeProcessingStatus
     {
-        Processed, RequestsQuotaExhausted, UnexpectedResponse
+        Processed, RequestsQuotaExhausted, UnexpectedResponse, CancellationRequested
     }
 
     public class CitilinkNodeProcessor
@@ -34,7 +34,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         
 
         public async Task<NodeProcessingStatus>
-            ProcessNodeAsync(CitilinkNode unprocessedNode, RequestsQuota quota)
+            ProcessNodeAsync(CitilinkNode unprocessedNode, RequestsQuota quota, CancellationToken cancellationToken)
         {
             _logger?.LogTrace($"Starting to process node {unprocessedNode.DefaultLocation.Url}");
 
@@ -43,7 +43,8 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             while (unprocessedLocations.Count > 0)
             {
                 var locationsProcessingResult = await ProcessLocationsToNodeAsync
-                    (unprocessedNode, unprocessedNode.LocationsList.ToList(), quota);
+                    (unprocessedNode, unprocessedNode.LocationsList.ToList(), quota,
+                    cancellationToken);
                 switch (locationsProcessingResult)
                 {
                     case LocationsProcessingStatus.Processed:
@@ -60,6 +61,9 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                             $" processing stopped: unexpected response's been received.");
                         return NodeProcessingStatus.UnexpectedResponse;
                         break;
+
+                    case LocationsProcessingStatus.CancellationRequested:
+                        return NodeProcessingStatus.CancellationRequested;
 
                     case not LocationsProcessingStatus.Processed:
                         throw new InvalidOperationException();
@@ -79,14 +83,17 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
         protected enum LocationsProcessingStatus
         {
-            Processed, RequestsQuotaExhausted, UnexpectedResponse
+            Processed, RequestsQuotaExhausted, UnexpectedResponse, CancellationRequested
         }
         private async Task<LocationsProcessingStatus> ProcessLocationsToNodeAsync
             (CitilinkNode locationsOwnerNode, List<CitilinkScrapeTarget> unprocessedLocations,
-            RequestsQuota quota)
+            RequestsQuota quota, CancellationToken cancellationToken)
         {
             foreach (var location in unprocessedLocations)
             {
+                if (cancellationToken.IsCancellationRequested)
+                    return LocationsProcessingStatus.CancellationRequested;
+
                 // Stage 1: scraping
                 var scrapeResult = await _scraper.ScrapeAsync(location, quota);
                 var scrapeState = scrapeResult.state;

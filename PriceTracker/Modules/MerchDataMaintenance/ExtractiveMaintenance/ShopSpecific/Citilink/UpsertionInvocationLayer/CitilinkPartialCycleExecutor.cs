@@ -4,7 +4,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 {
     public enum PartialCycleStopReason
     {
-        NoUnprocessedNodesRemain, RequestQuotaExhausted, UnallowedResponse
+        NoUnprocessedNodesRemain, RequestQuotaExhausted, UnallowedResponse, CancellationRequested
     }
 
     public class CitilinkPartialCycleExecutor
@@ -24,7 +24,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         }
 
         public async Task<(PartialCycleStopReason stopReason, int requestsSpent)> 
-            ExecutePartialCycleAsync(int requestsLimitPerCycle)
+            ExecutePartialCycleAsync(int requestsLimitPerCycle, CancellationToken cancellationToken)
         {
             _logger?.LogInformation($"Partial cycle's starting now");
             RequestsQuota quota = new(requestsLimitPerCycle);
@@ -33,12 +33,14 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             {
                 var unprocessedNode = await _treeRepository.GetUnprocessedNodeAsync();
 
-                if (unprocessedNode == null)
+                if (unprocessedNode == null || cancellationToken.IsCancellationRequested)
                     return (PartialCycleStopReason.NoUnprocessedNodesRemain, 
                         quota.RequestsRemainingCount-requestsLimitPerCycle);
 
                 var nodeProcessingResult = await _nodeProcessor.
-                    ProcessNodeAsync(unprocessedNode, quota);
+                    ProcessNodeAsync(unprocessedNode, quota, cancellationToken);
+
+
                 switch (nodeProcessingResult)
                 {
                     case NodeProcessingStatus.Processed:
@@ -51,6 +53,9 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                         return (PartialCycleStopReason.UnallowedResponse,
                         quota.RequestsRemainingCount - requestsLimitPerCycle);
                         break;
+                    case NodeProcessingStatus.CancellationRequested:
+                        return (PartialCycleStopReason.CancellationRequested,
+                        quota.RequestsRemainingCount - requestsLimitPerCycle);
                     case not NodeProcessingStatus.Processed:
                         throw new InvalidOperationException();
                         break;
