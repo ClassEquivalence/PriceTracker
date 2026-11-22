@@ -65,6 +65,7 @@ namespace PriceTracker.Core.App
 
             collection.AddSingleton<ICitilinkScraper,
                 CitilinkScraper>();
+            collection.AddSingleton<CitilinkNodeProcessor>();
             collection.AddSingleton<CitilinkPartialCycleExecutor>();
         }
         protected void UseOptions(IServiceCollection collection)
