@@ -11,11 +11,11 @@ namespace PriceTrackerTest.IntegrationTests.ParsingLayerIntegrationTests
 {
     public class CitilinkParsablesClassifierIntegrationTests
     {
-        private readonly ILogger _logger;
+        private readonly ITestOutputHelper _outputHelper;
         public CitilinkParsablesClassifierIntegrationTests(ITestOutputHelper
             outputHelper)
         {
-            _logger = new TestOutputLogger(outputHelper);
+            _outputHelper = outputHelper;
         }
 
         [Theory]
@@ -25,7 +25,7 @@ namespace PriceTrackerTest.IntegrationTests.ParsingLayerIntegrationTests
         public async Task Classify_ClassifiesCorrectly(string url, ParsableType expectedType)
         {
             TestAppBuilder appBuilder = new();
-            var app = appBuilder.BuildTestApp(_logger);
+            var app = appBuilder.BuildTestApp(_outputHelper);
             ICitilinkParsableClassifier classifier = app.ProvideParsablesClassifier();
             var scraper = app.ProvideScraper();
 

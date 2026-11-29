@@ -17,7 +17,7 @@ namespace PriceTrackerTest.IntegrationTests.RepositoryIntegrationTests
         {
             _outputHelper = outputHelper;
             TestAppBuilder appBuilder = new();
-            _testApp = appBuilder.BuildTestApp(new TestOutputLogger(_outputHelper));
+            _testApp = appBuilder.BuildTestApp(_outputHelper);
             _testApp.Initialize();
         }
 

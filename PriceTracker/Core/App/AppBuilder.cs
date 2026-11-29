@@ -1,5 +1,6 @@
 ﻿using PriceTracker.Core.Configuration.ProvidedWithDI;
 using PriceTracker.Core.Configuration.ProvidedWithDI.Options;
+using PriceTracker.Core.Logging;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.DataSynchronizationLayer.Inner;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.DataSynchronizationLayer.Upsertion;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer;
@@ -7,6 +8,9 @@ using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecif
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer.Inner.Parsers;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ScrapingLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.UpsertionInvocationLayer;
+using Serilog;
+
+
 
 namespace PriceTracker.Core.App
 {
@@ -49,8 +53,18 @@ namespace PriceTracker.Core.App
         }
         protected void UseLogger(IServiceCollection collection)
         {
-            collection.AddLogging();
-            collection.AddSingleton<ILogger>(s => s.GetService<ILogger<Program>>());
+            collection.AddSerilog((services, lc) => lc
+                .Enrich.FromLogContext()
+                .Enrich.With(new ShortTypeNameEnricher())
+                .WriteTo.Console(
+                    outputTemplate: "{Timestamp:HH:mm:ss} [{Level:u3}] [{ShortTypeName}] {Message:lj}\n"
+                )
+                .WriteTo.File("logs/app.log",
+                    rollingInterval: RollingInterval.Day, // Создавать новый файл каждый день
+                    outputTemplate: "{Timestamp:HH:mm:ss} [{Level:u3}] [{ShortTypeName}] {Message:lj}\n"
+                ));
+
+            collection.AddSingleton<Microsoft.Extensions.Logging.ILogger>(s => s.GetService<ILogger<Program>>());
         }
         protected void UseMerchDataMaintenance(IServiceCollection collection)
         {

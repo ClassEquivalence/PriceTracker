@@ -14,7 +14,7 @@ namespace PriceTrackerTest.IntegrationTests
         public PartialCycleExecutorTests(ITestOutputHelper outputHelper)
         {
             TestAppBuilder appBuilder = new();
-            _testApp = appBuilder.BuildTestApp(new TestOutputLogger(outputHelper));
+            _testApp = appBuilder.BuildTestApp(outputHelper);
 
             _testApp.Initialize();
 
