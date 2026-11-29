@@ -21,6 +21,9 @@ namespace PriceTracker.Core.App
         {
             var builder = WebApplication.CreateBuilder();
             var services = builder.Services;
+
+            services.AddAuthorization();
+            services.AddControllers();
             UseProductionRepository(services);
             UseLogger(services);
             UseMerchDataMaintenance(services);
