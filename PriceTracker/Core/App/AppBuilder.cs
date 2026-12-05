@@ -28,6 +28,9 @@ namespace PriceTracker.Core.App
 
             services.AddAuthorization();
             services.AddControllers();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
             UseProductionRepository(services);
             UseLogger(services);
             UseMerchDataMaintenance(services);
