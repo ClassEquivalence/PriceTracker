@@ -19,15 +19,19 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         private readonly IInnerCitilinkParser _parser;
         private readonly CitilinkInnerDataAugmenter _dataAugmenter;
         private readonly ICitilinkCatalogTreeRepositoryAdapter _treeRepository;
+        private readonly CitilinkBadParseSampleCollector _badSampleCollector;
+
         public CitilinkNodeProcessor(ICitilinkScraper scraper,
             IInnerCitilinkParser parser, CitilinkInnerDataAugmenter dataAugmenter,
             ICitilinkCatalogTreeRepositoryAdapter catalogTreeRepository,
-            ILogger? logger)
+            CitilinkBadParseSampleCollector badSampleCollector,
+            ILogger<CitilinkNodeProcessor>? logger)
         {
             _scraper = scraper;
             _parser = parser;
             _dataAugmenter = dataAugmenter;
             _treeRepository = catalogTreeRepository;
+            _badSampleCollector = badSampleCollector;
 
             _logger = logger;
         }
@@ -36,7 +40,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         public async Task<NodeProcessingStatus>
             ProcessNodeAsync(CitilinkNode unprocessedNode, RequestsQuota quota, CancellationToken cancellationToken)
         {
-            _logger?.LogTrace($"Starting to process node {unprocessedNode.DefaultLocation.Url}");
+            _logger?.LogTrace($"Starting processing node {unprocessedNode.DefaultLocation.Url}");
 
             var unprocessedLocations = unprocessedNode.LocationsList.
                 Where(l => !l.IsProcessed).ToList();
@@ -51,18 +55,20 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                         break;
 
                     case LocationsProcessingStatus.RequestsQuotaExhausted:
-                        _logger?.LogTrace($"Node {unprocessedNode.DefaultLocation.Url}" +
+                        _logger?.LogInformation($"Node {unprocessedNode.DefaultLocation.Url}" +
                             $" processing stopped: Requests quota's been exhausted.");
                         return NodeProcessingStatus.RequestsQuotaExhausted;
                         break;
 
                     case LocationsProcessingStatus.UnexpectedResponse:
-                        _logger?.LogTrace($"Node {unprocessedNode.DefaultLocation.Url}" +
+                        _logger?.LogWarning($"Node {unprocessedNode.DefaultLocation.Url}" +
                             $" processing stopped: unexpected response's been received.");
                         return NodeProcessingStatus.UnexpectedResponse;
                         break;
 
                     case LocationsProcessingStatus.CancellationRequested:
+                        _logger?.LogInformation($"Node {unprocessedNode.DefaultLocation.Url}" +
+                            $" processing stopped: process cancellation requested.");
                         return NodeProcessingStatus.CancellationRequested;
 
                     case not LocationsProcessingStatus.Processed:
@@ -75,7 +81,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
             await _treeRepository.MarkNodeAsProcessedAsync(unprocessedNode);
 
-            _logger?.LogTrace($"Node {unprocessedNode.DefaultLocation.Url}" +
+            _logger?.LogDebug($"Node {unprocessedNode.DefaultLocation.Url}" +
                 $" processing completed.");
             return NodeProcessingStatus.Processed;
         }
@@ -100,15 +106,19 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                 switch (scrapeState)
                 {
                     case ScrapeState.RequestsQuotaExhausted:
+                        _logger?.LogInformation("Couldn't process locations to node: " +
+                            "requests quota exhausted.");
                         return LocationsProcessingStatus.RequestsQuotaExhausted;
                         break;
 
                     case ScrapeState.UnallowedStatus:
+                        _logger?.LogInformation("Couldn't process locations to node: " +
+                            "status code's not in the list of the allowed ones.");
                         return LocationsProcessingStatus.UnexpectedResponse;
                         break;
 
                     case not ScrapeState.Success:
-
+                        throw new InvalidOperationException();
                         break;
                 }
                 var scrapable = scrapeResult.scrapable ?? throw new InvalidOperationException();
@@ -124,10 +134,16 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                         break;
 
                     case ParsingLayer.Models.ParseCompletionState.Unsuccess_UnknownParsable:
+                        _logger?.LogInformation("Couldn't process locations to node: " +
+                            "parsable data is weird.");
+                        await _badSampleCollector.CollectParsableAsync
+                            (scrapable, location.CreateDescriptor());
+
                         return LocationsProcessingStatus.UnexpectedResponse;
                         break;
 
                     case not ParsingLayer.Models.ParseCompletionState.Success:
+                        throw new InvalidOperationException();
                         break;
                 }
                 var parseSnapshot = parseResult.Result ?? throw new InvalidOperationException();
@@ -136,7 +152,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                 await _dataAugmenter.AugmentNodeAsync(locationsOwnerNode, parseSnapshot);
                 await _treeRepository.MarkNodeLocationAsProcessedAsync(locationsOwnerNode, location);
             }
-
+            
             return LocationsProcessingStatus.Processed;
         }
     }
