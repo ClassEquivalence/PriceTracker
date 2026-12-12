@@ -95,21 +95,23 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
             CitilinkCatalogBranchEntity rootDefault = new(mainCatalogUrl, false,
                 CitilinkNodeType.RootCatalog);
             CitilinkCatalogUrlsTreeEntity treeEntity = new(rootDefault);
-            CitilinkParsingExecutionStateEntity executionStateEntity = new(false,
-                treeEntity);
             _logger?.LogTrace($"Tree's being recreated/created");
 
             using var context = await _dbContextFactory.CreateDbContextAsync();
+
+            CitilinkParsingExecutionStateEntity executionStateEntity = context.
+                CitilinkParsingExecutionStateEntity.Single();
+            executionStateEntity.CatalogUrls = treeEntity;
+            executionStateEntity.IsCompleted = false;
+
             var transaction = await context.Database.BeginTransactionAsync();
             try
             {
                 // Удаляем полностью следы старого "древа".
-                await context.CitilinkParsingExecutionStateEntity.ExecuteDeleteAsync();
                 await context.Set<CitilinkCatalogUrlsTreeEntity>().ExecuteDeleteAsync();
                 await context.CitilinkBranches.ExecuteDeleteAsync();
 
                 // Создаем новое древо
-                await context.CitilinkParsingExecutionStateEntity.AddAsync(executionStateEntity);
                 await context.SaveChangesAsync();
                 await transaction.CommitAsync();
             }

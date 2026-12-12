@@ -34,9 +34,9 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
 
         private async Task ProcessUpsertionInnerlyAsync(CancellationToken cancellationToken)
         {
-            bool cycleFinished = false;
             while (true)
             {
+                bool cycleFinished = await _cycleControlRepository.IsFullCycleCompletedAsync();
                 FullCycleStopReason stopReason;
                 if (cycleFinished)
                 {
@@ -46,6 +46,10 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                         allowedTime.fullAvailableAt);
                     await WaitUntilTime.WaitUntil(allowedTime.fullAvailableAt);
                     _logger?.LogInformation("Starting full cycle anew");
+                    var isRunAllowed = await _cycleControlRepository.TryGetFullCycleStartAllowanceAsync();
+                    if (!isRunAllowed)
+                        throw new InvalidOperationException();
+
                     stopReason = await _citilinkExecutor.StartFullCycleAnewAsync(cancellationToken);
                 }
                 else
@@ -56,6 +60,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                 switch (stopReason)
                 {
                     case FullCycleStopReason.SuccesfullyCompleted:
+                        await _cycleControlRepository.MarkFullCycleCompletionAsync(true);
                         _logger?.LogInformation("Full cycle completed succesfully");
                         break;
 

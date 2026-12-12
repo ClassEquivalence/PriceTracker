@@ -27,7 +27,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                 {
                     _logger?.LogTrace("Couldn't determine json type, it's unknown");
                     return ParsableType.Unknown;
-            }
+                }
             }
             else if (IsHtml(parsable))
             {

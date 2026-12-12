@@ -7,5 +7,7 @@
         public Task RegisterSpentRequestsAsync(int spentRequestsCount);
         public Task<(DateTime partialAvailableAt, DateTime fullAvailableAt)>
             GetAllowedCycleStartTime();
+        public Task<bool> IsFullCycleCompletedAsync();
+        public Task MarkFullCycleCompletionAsync(bool isCompleted);
     }
 }
