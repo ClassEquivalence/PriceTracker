@@ -1,6 +1,7 @@
 ﻿using PriceTracker.Core.Configuration.ProvidedWithDI;
 using PriceTracker.Core.Configuration.ProvidedWithDI.Options;
 using PriceTracker.Core.Logging;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common.CommonLayers.CoordinationLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.DataSynchronizationLayer.Inner;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.DataSynchronizationLayer.Upsertion;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer;
@@ -8,6 +9,7 @@ using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecif
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer.Inner.Parsers;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ScrapingLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.UpsertionInvocationLayer;
+using PriceTracker.Modules.MerchDataMaintenance.Facade;
 using Serilog;
 
 
@@ -89,11 +91,16 @@ namespace PriceTracker.Core.App
             collection.AddSingleton<CitilinkBadParseSampleCollector>();
             collection.AddSingleton<CitilinkNodeProcessor>();
             collection.AddSingleton<CitilinkPartialCycleExecutor>();
+            collection.AddSingleton<FullCycleService>();
+            collection.AddSingleton<UpsertionService>();
+            //collection.AddSingleton<IMerchDataProviderFacade, MerchDataProviderFacade>();
+            collection.AddHostedService<MerchDataProviderFacade>();
         }
         protected void UseOptions(IServiceCollection collection)
         {
             ConfigurationManager configurationManager = new();
             configurationManager.AddJsonFile("appsettings.json");
+            configurationManager.AddEnvironmentVariables();
             collection.Configure<ProductionDbOptions>(
                 configurationManager.GetSection(ProductionDbOptions.OptionsSectionKey));
             collection.Configure<MerchUpsertionOptions>(

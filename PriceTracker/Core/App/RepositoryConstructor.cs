@@ -51,6 +51,8 @@ namespace PriceTracker.Core.App
             services.AddSingleton<IMerchRepositoryAdapter, MerchRepositoryAdapter>();
             services.AddSingleton<IMerchDataMaintenanceRepositoryAdapter,
                 MerchDataMaintenanceRepositoryAdapter>();
+            services.AddSingleton<ICitilinkCycleControlRepositoryAdapter,
+                CitilinkCycleControlRepositoryAdapter>();
             return services;
         }
         private static IServiceCollection AddFacades(IServiceCollection services)
