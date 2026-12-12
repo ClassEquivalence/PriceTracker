@@ -13,16 +13,20 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
         private readonly CitilinkPartialCycleExecutor _citilinkExecutor;
         private readonly ICitilinkCycleControlRepositoryAdapter _cycleControlRepository;
         private readonly ICitilinkCatalogTreeRepositoryAdapter _catalogTreeRepository;
+        private readonly ILogger? _logger;
         public FullCycleService(CitilinkPartialCycleExecutor citilinkExecutor,
             ICitilinkCycleControlRepositoryAdapter cycleControlRepository,
-            ICitilinkCatalogTreeRepositoryAdapter catalogTreeRepository)
+            ICitilinkCatalogTreeRepositoryAdapter catalogTreeRepository,
+            ILogger<FullCycleService>? logger)
         {
             _citilinkExecutor = citilinkExecutor;
             _cycleControlRepository = cycleControlRepository;
             _catalogTreeRepository = catalogTreeRepository;
+            _logger = logger;
         }
         public async Task<FullCycleStopReason> StartFullCycleAnewAsync(CancellationToken cancellationToken)
         {
+            _logger?.LogInformation("Full cycle just started anew");
             await _catalogTreeRepository.RecreateTreeAsync();
             if (cancellationToken.IsCancellationRequested)
                 return FullCycleStopReason.CancellationWasRequested;
@@ -32,6 +36,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
 
         public async Task<FullCycleStopReason> ContinueFullCycleAsync(CancellationToken cancellationToken)
         {
+            _logger?.LogInformation("Full cycle just started continuing its previous work");
             return await ProcessFullCycle(cancellationToken);
         }
 
@@ -40,6 +45,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
             var quota = await _cycleControlRepository.TryGetPartialCycleRequestsQuotaAsync();
             if(quota <= 0)
             {
+                _logger?.LogWarning("Partial cycle can't start: it lacks requests quota");
                 return null;
             }
             else
@@ -54,12 +60,26 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
         {
             while (true)
             {
+                _logger?.LogDebug("Trying to run partial cycle...");
                 var partialStopReason = await TryRunPartialCycleAsync(cancellationToken);
+                _logger?.LogTrace("partial cycle just completed. Its stop reason is {partialStopReason}", 
+                    partialStopReason);
                 switch (partialStopReason)
                 {
                     case null or PartialCycleStopReason.RequestQuotaExhausted:
-                        var (partialAvailableAt, _) =
-                            await _cycleControlRepository.GetAllowedCycleStartTime();
+                        if (partialStopReason is null)
+                        {
+                            _logger?.LogInformation("Partial cycle didn't even ran");
+                        }
+                        else
+                        {
+                            _logger?.LogInformation("Partial cycle stopped running");
+                        }
+                            var (partialAvailableAt, _) =
+                                await _cycleControlRepository.GetAllowedCycleStartTime();
+                        _logger?.LogInformation
+                            ("Partial cycle will have started at {partialAvailableAt}", 
+                            partialAvailableAt.ToUniversalTime());
                         await WaitUntilTime.WaitUntil(partialAvailableAt);
                         break;
 

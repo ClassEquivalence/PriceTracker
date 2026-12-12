@@ -6,22 +6,37 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 {
     public class CitilinkParsablesClassifier : ICitilinkParsableClassifier
     {
-        public CitilinkParsablesClassifier()
+        private readonly ILogger? _logger;
+        public CitilinkParsablesClassifier(ILogger<CitilinkParsablesClassifier>?
+            logger)
         {
+            _logger = logger;
         }
 
         public ParsableType Classify(string parsable)
         {
             if (IsJson(parsable))
             {
+                _logger?.LogTrace("Parsable content is probably json");
                 if (IsJsonOfMerches(parsable))
+                {
+                    _logger?.LogTrace("Json type determined as merch type");
                     return ParsableType.MerchesJson;
+                }
                 else
+                {
+                    _logger?.LogTrace("Couldn't determine json type, it's unknown");
                     return ParsableType.Unknown;
+            }
             }
             else if (IsHtml(parsable))
             {
-                return ParseHtmlFunctionality(parsable) switch
+                _logger?.LogTrace("Parsable content determined as html");
+                var htmlFunctionality = ParseHtmlFunctionality(parsable);
+                _logger?.LogTrace("HtmlFuntionality is determined as " +
+                    "{htmlFunctionality}", htmlFunctionality);
+
+                return htmlFunctionality switch
                 {
                     HtmlFunctionality.MerchCatalog => ParsableType.MerchCatalog,
                     HtmlFunctionality.RootCatalog => ParsableType.RootCatalog,
@@ -31,6 +46,8 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             }
             else
             {
+                _logger?.LogTrace("Content functionality is determined neither as " +
+                    "html nor json, it's unknown.");
                 return ParsableType.Unknown;
             }
         }

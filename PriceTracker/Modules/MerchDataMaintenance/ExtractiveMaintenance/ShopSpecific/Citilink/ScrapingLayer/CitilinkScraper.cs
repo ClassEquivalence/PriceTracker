@@ -14,7 +14,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         private readonly HttpClient _baseClient;
         private readonly ILogger? _logger;
 
-        public CitilinkScraper(HttpClient client, ILogger? logger = null)
+        public CitilinkScraper(HttpClient client, ILogger<ICitilinkScraper>? logger = null)
         {
             _baseClient = client;
             _logger = logger;
@@ -34,14 +34,20 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             // ПЕРЕСМОТРЕТЬ ЕСЛИ окажется по другому.
             if (response == null)
             {
+                _logger?.LogDebug("Failed to scrape data. Request attempts used: {requestsSpent}",
+                    scrapeResult.requestsSpent);
                 return (null, ScrapeState.RequestsQuotaExhausted, scrapeResult.requestsSpent);
             }
 
             _logger?.LogTrace($"ScrapeAsync responseStatus: {response.StatusCode}");
 
             // Проверка допустимости статусных кодов.
-            if (!descriptor.AllowedStatuses.Contains(response.StatusCode))
+            if (!descriptor.AllowedStatuses.Contains(response.StatusCode)) 
+            {
+                _logger?.LogWarning("Data scraping error. Wrong status code: " +
+                    "{StatusCode}", response.StatusCode);
                 return new(null, ScrapeState.UnallowedStatus, scrapeResult.requestsSpent);
+            }
 
             var body = await response.Content.ReadAsStringAsync();
             return new(body, ScrapeState.Success, scrapeResult.requestsSpent);
@@ -58,10 +64,19 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         {
             HttpResponseMessage? response = null;
             int requestsSpent = 0;
-            while (response == null && quota.RequestsRemainingCount-- > 0)
+            while (response == null && quota.RequestsRemainingCount > 0)
             {
                 response = await SendRequestAsync(descriptor);
                 requestsSpent++;
+                quota.RequestsRemainingCount--;
+
+                if (requestsSpent == 1)
+                    _logger?.LogTrace("Request attempt made.");
+                else if (requestsSpent > 1)
+                    _logger?.LogTrace("Request retry attempt made. Total attempts: " +
+                        "{requestsSpent}. Quota: {RequestsRemainingCount}.", 
+                        requestsSpent, quota.RequestsRemainingCount);
+
             }
             return (response, requestsSpent);
         }

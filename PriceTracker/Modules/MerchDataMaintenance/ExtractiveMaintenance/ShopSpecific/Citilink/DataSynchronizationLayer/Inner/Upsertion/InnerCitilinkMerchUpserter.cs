@@ -17,7 +17,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         private bool isCompleted = false;
 
         public InnerCitilinkMerchUpserter(IMerchDataMaintenanceRepositoryAdapter repository,
-            int upsertablePortionSize = 100, ILogger? logger = null)
+            int upsertablePortionSize = 100, ILogger<InnerCitilinkMerchUpserter>? logger = null)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(upsertablePortionSize,
                 $"{nameof(InnerCitilinkMerchUpserter)}: {nameof(upsertablePortionSize)} " +

@@ -57,6 +57,7 @@ namespace PriceTracker.Core.App
         protected void UseLogger(IServiceCollection collection)
         {
             collection.AddSerilog((services, lc) => lc
+                .MinimumLevel.Verbose()
                 .Enrich.FromLogContext()
                 .Enrich.With(new ShortTypeNameEnricher())
                 .WriteTo.Console(

@@ -9,19 +9,23 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
         private readonly ICitilinkCycleControlRepositoryAdapter _cycleControlRepository;
         private Task? upsertionProcessingTask;
         private CancellationTokenSource _cancellationTokenController;
+        private readonly ILogger? _logger;
 
         public UpsertionService(FullCycleService citilinkExecutor,
-            ICitilinkCycleControlRepositoryAdapter cycleControlRepository)
+            ICitilinkCycleControlRepositoryAdapter cycleControlRepository,
+            ILogger<UpsertionService>? logger)
         {
             _citilinkExecutor = citilinkExecutor;
             _cycleControlRepository = cycleControlRepository;
             _cancellationTokenController = new();
+            _logger = logger;
         }
 
         public async Task ProcessUpsertion()
         {
             _cancellationTokenController = new();
             var token = _cancellationTokenController.Token;
+            _logger?.LogInformation("Upsertion processing is now running");
             upsertionProcessingTask = ProcessUpsertionInnerlyAsync(token);
             await upsertionProcessingTask;
         }
@@ -37,19 +41,26 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                 if (cycleFinished)
                 {
                     var allowedTime = await _cycleControlRepository.GetAllowedCycleStartTime();
+                    _logger?.LogInformation("Full cycle just completed. New one may start at {fullAvailableAt}." +
+                        "Waiting until reached that time",
+                        allowedTime.fullAvailableAt);
                     await WaitUntilTime.WaitUntil(allowedTime.fullAvailableAt);
+                    _logger?.LogInformation("Starting full cycle anew");
                     stopReason = await _citilinkExecutor.StartFullCycleAnewAsync(cancellationToken);
                 }
                 else
                 {
+                    _logger?.LogInformation("Continuing full cycle");
                     stopReason = await _citilinkExecutor.ContinueFullCycleAsync(cancellationToken);
                 }
                 switch (stopReason)
                 {
                     case FullCycleStopReason.SuccesfullyCompleted:
+                        _logger?.LogInformation("Full cycle completed succesfully");
                         break;
 
                     case FullCycleStopReason.UnhandleableError:
+                        _logger?.LogError("Full cycle got an unhandleable error and stopped working");
                         throw new InvalidOperationException();
                 }
             }
@@ -57,11 +68,13 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
 
         public async Task StopUpsertionProcessing()
         {
+            _logger?.LogInformation("Upsertion processing is shutting down...");
             _cancellationTokenController.Cancel();
             if(upsertionProcessingTask != null && !upsertionProcessingTask.IsCanceled
                 && !upsertionProcessingTask.IsCompleted && !upsertionProcessingTask.IsFaulted)
             {
                 await upsertionProcessingTask;
+                _logger?.LogInformation("Upsertion processing shut down");
             }
         }
 

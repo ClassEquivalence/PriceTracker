@@ -16,7 +16,8 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
         private const int _perPage = 36;
         public CitilinkInnerDataAugmenter(IInnerCitilinkMerchUpserter merchUpserter,
-            ICitilinkCatalogTreeRepositoryAdapter catalogTreeRepository, ILogger? logger = null)
+            ICitilinkCatalogTreeRepositoryAdapter catalogTreeRepository, 
+            ILogger<CitilinkInnerDataAugmenter>? logger = null)
         {
             _merchUpserter = merchUpserter;
             _logger = logger;
@@ -132,8 +133,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
                 var merchesCount = Math.Ceiling((double)snapshot.NodeMerchesCount / _perPage);
 
-                _logger?.LogTrace($"{nameof(TryAugmentMerchNodeWithScrapeTargets)}, " +
-                    $"{nameof(FullyAugment)}: nodeMerchesCount is {merchesCount} ");
+                _logger?.LogTrace($"{nameof(FullyAugment)}: nodeMerchesCount is {merchesCount} ");
 
                 for (int i = 1; i < merchesCount; i++)
                 {

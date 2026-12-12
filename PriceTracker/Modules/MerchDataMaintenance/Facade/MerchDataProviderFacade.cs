@@ -21,7 +21,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Facade
         private readonly IAppEnvironment _appEnvironment;
         private Task? processingTask;
 
-        public MerchDataProviderFacade(ILogger<Program> logger,
+        public MerchDataProviderFacade(ILogger<MerchDataProviderFacade> logger,
             IOptions<MerchUpsertionOptions> options, IAppEnvironment appEnvironment,
             UpsertionService upsertionService)
         {
@@ -35,34 +35,29 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Facade
         {
             if (_options.UpsertionActive)
             {
-                _logger?.LogInformation($"{nameof(MerchDataProviderFacade)}: Merch upsertion" +
-                 $" gets started.");
+                _logger?.LogInformation($"Merch upsertion is active and getting started.");
                 processingTask = Task.Run(ProcessMerchUpsertion, cancellationToken);
             }
             else
             {
-                _logger?.LogInformation($"{nameof(MerchDataProviderFacade)}: Merch upsertion" +
-                $" inactive.");
+                _logger?.LogInformation($"Merch upsertion's inactive (turned off via options), " +
+                    $"so it won't turn on.");
             }
         }
 
         public async Task StopAsync(CancellationToken cancellationToken)
         {
-            _logger?.LogInformation($"{nameof(MerchDataProviderFacade)}: shutdown" +
-                $"process started.");
+            _logger?.LogInformation($"Shutdown process started.");
             if (_options.UpsertionActive && processingTask != null)
             {
                 await _scheduledUpserter.StopUpsertionProcessing();
                 await processingTask.WaitAsync(cancellationToken);
             }
-            _logger?.LogInformation($"{nameof(MerchDataProviderFacade)}: shutdown" +
-                   $"process completed.");
+            _logger?.LogInformation($"Shutdown process completed.");
         }
 
         private async Task ProcessMerchUpsertion()
         {
-            _logger.LogInformation($"{nameof(MerchDataProviderFacade)}: " +
-                $"Запущен процесс upsert'а товаров.");
             await _scheduledUpserter.ProcessUpsertion();
         }
     }

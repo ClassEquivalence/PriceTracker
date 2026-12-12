@@ -7,7 +7,8 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
     public class CitilinkMerchCatalogParser : ICitilinkMerchCatalogParser
     {
         private readonly ILogger? _logger;
-        public CitilinkMerchCatalogParser(ILogger? logger = null)
+        public CitilinkMerchCatalogParser(ILogger<CitilinkMerchCatalogParser>?
+            logger = null)
         {
             _logger = logger;
         }

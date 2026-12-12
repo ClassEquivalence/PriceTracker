@@ -12,12 +12,15 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         private readonly ICitilinkCatalogsCatalogParser _catalogsCatalogParser;
         private readonly ICitilinkMerchCatalogParser _merchCatalogParser;
         private readonly ICitilinkRootCatalogParser _rootCatalogParser;
+        private readonly ILogger? _logger;
 
         public InnerCitilinkParser(ICitilinkParsableClassifier classifier,
             ICitilinkCatalogsCatalogParser catalogsCatalogParser,
             ICitilinkMerchCatalogParser merchCatalogParser,
-            ICitilinkRootCatalogParser rootCatalogParser)
+            ICitilinkRootCatalogParser rootCatalogParser,
+            ILogger<InnerCitilinkParser>? logger)
         {
+            _logger = logger;
             _classifier = classifier;
 
             _catalogsCatalogParser = catalogsCatalogParser;
@@ -32,6 +35,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             ParseUnitAsync(string parsable)
         {
             var type = _classifier.Classify(parsable);
+            _logger?.LogDebug("Parsable type is recognized as {type}", type);
             switch (type)
             {
                 case ParsableType.MerchCatalog:
