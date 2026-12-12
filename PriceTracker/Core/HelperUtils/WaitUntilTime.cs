@@ -5,14 +5,18 @@
         public static async Task WaitUntil(DateTime timeToWaitUntil, 
             CancellationToken? cancellationToken = null) 
         {
+            var nowTime = DateTime.UtcNow;
+            timeToWaitUntil = timeToWaitUntil.ToUniversalTime();
             if(cancellationToken is not null)
             {
                 CancellationToken token = cancellationToken ?? throw new InvalidCastException();
-                await Task.Delay(timeToWaitUntil - DateTime.Now, token);
+                if(timeToWaitUntil > nowTime)
+                    await Task.Delay(timeToWaitUntil - nowTime, token);
             }
             else
             {
-                await Task.Delay(timeToWaitUntil - DateTime.Now);
+                if(timeToWaitUntil > nowTime)
+                    await Task.Delay(timeToWaitUntil - nowTime);
             }
         }
     }
