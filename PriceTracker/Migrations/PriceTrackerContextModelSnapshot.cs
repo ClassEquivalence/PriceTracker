@@ -217,6 +217,15 @@ namespace PriceTracker.Migrations
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("LastTimeFullStarted")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastTimePartialStarted")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PartialCycleRemainingRequestsQuota")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CatalogUrlsId");
