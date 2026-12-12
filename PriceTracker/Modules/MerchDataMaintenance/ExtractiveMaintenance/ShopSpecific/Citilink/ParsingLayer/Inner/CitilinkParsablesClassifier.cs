@@ -121,7 +121,8 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             var possibleNodeInPageOfMerches = node.SelectSingleNode
                 ("//*[@data-meta-name=\"ProductListLayout\"]");
             var possibleNodeInRootCatalogPage = node.SelectSingleNode
-                ("//link[@rel=\"canonical\"][@href=\"https://www.citilink.ru/catalog\"]");
+                ("//link[@rel=\"canonical\"]" +
+                "[@href='https://www.citilink.ru/catalog' or @href='https://www.citilink.ru/catalog/']");
 
             bool catalogsCatalogSignature = possibleNodeInPageOfCatalogs is not null;
             bool merchesCatalogSignature = possibleNodeInPageOfMerches is not null;
