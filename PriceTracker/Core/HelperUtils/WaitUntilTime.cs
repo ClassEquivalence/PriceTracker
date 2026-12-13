@@ -11,7 +11,16 @@
             {
                 CancellationToken token = cancellationToken ?? throw new InvalidCastException();
                 if(timeToWaitUntil > nowTime)
-                    await Task.Delay(timeToWaitUntil - nowTime, token);
+                {
+                    try
+                    {
+                        await Task.Delay(timeToWaitUntil - nowTime, token);
+                    }
+                    catch (TaskCanceledException)
+                    {
+                        return;
+                    }
+                }
             }
             else
             {

@@ -80,7 +80,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                         _logger?.LogInformation
                             ("Partial cycle will have started at {partialAvailableAt}", 
                             partialAvailableAt.ToUniversalTime());
-                        await WaitUntilTime.WaitUntil(partialAvailableAt);
+                        await WaitUntilTime.WaitUntil(partialAvailableAt, cancellationToken);
                         break;
 
                     case PartialCycleStopReason.NoUnprocessedNodesRemain:

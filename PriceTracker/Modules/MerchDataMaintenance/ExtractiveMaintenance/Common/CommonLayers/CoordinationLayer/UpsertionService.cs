@@ -44,7 +44,14 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                     _logger?.LogInformation("Full cycle just completed. New one may start at {fullAvailableAt}." +
                         "Waiting until reached that time",
                         allowedTime.fullAvailableAt);
-                    await WaitUntilTime.WaitUntil(allowedTime.fullAvailableAt);
+                    await WaitUntilTime.WaitUntil(allowedTime.fullAvailableAt,
+                        cancellationToken);
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        _logger?.LogWarning("Upsertion processing got requested" +
+                            " cancellation and stopped working");
+                        return;
+                    }
                     _logger?.LogInformation("Starting full cycle anew");
                     var isRunAllowed = await _cycleControlRepository.TryGetFullCycleStartAllowanceAsync();
                     if (!isRunAllowed)
@@ -67,6 +74,14 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                     case FullCycleStopReason.UnhandleableError:
                         _logger?.LogError("Full cycle got an unhandleable error and stopped working");
                         throw new InvalidOperationException();
+
+                    case FullCycleStopReason.CancellationWasRequested:
+                        _logger?.LogWarning("Upsertion processing got requested" +
+                            " cancellation and stopped working");
+                        return;
+
+                    default:
+                        throw new NotImplementedException();
                 }
             }
         }
