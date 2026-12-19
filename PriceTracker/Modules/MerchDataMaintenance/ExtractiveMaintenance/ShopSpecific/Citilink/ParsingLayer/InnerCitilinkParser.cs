@@ -18,7 +18,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             ICitilinkCatalogsCatalogParser catalogsCatalogParser,
             ICitilinkMerchCatalogParser merchCatalogParser,
             ICitilinkRootCatalogParser rootCatalogParser,
-            ILogger<InnerCitilinkParser>? logger)
+            ILogger<InnerCitilinkParser>? logger = null)
         {
             _logger = logger;
             _classifier = classifier;

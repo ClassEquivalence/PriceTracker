@@ -137,13 +137,11 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                 _logger?.LogTrace("Merch node scrape targets get fully augmented");
                 var mainTarget = node.DefaultLocation;
                 string categorySlug = node.CategorySlug;
+                var merchPages = Math.Ceiling((double)snapshot.NodeMerchesCount / _perPage);
 
+                int addedLocationCounter = 0;
 
-                var merchesCount = Math.Ceiling((double)snapshot.NodeMerchesCount / _perPage);
-
-                _logger?.LogTrace($"{nameof(FullyAugment)}: nodeMerchesCount is {merchesCount} ");
-
-                for (int i = 1; i < merchesCount; i++)
+                for (int i = 1; i < merchPages; i++)
                 {
                     CitilinkScrapeTarget target = new CitilinkScrapeMerchJsonTarget
                         (categorySlug, page: i, perPage: _perPage);
@@ -153,8 +151,10 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
                         (t as CitilinkScrapeMerchJsonTarget).Page == i))
                     {
                         node.AddWebLocation(target);
+                        addedLocationCounter++;
                     }
                 }
+                _logger?.LogTrace("Added {addedLocationCounter} locations", addedLocationCounter);
             }
 
             void AugmentOneJson()

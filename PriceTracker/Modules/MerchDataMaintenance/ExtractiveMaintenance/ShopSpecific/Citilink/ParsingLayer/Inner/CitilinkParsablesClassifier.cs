@@ -8,7 +8,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
     {
         private readonly ILogger? _logger;
         public CitilinkParsablesClassifier(ILogger<CitilinkParsablesClassifier>?
-            logger)
+            logger = null)
         {
             _logger = logger;
         }
