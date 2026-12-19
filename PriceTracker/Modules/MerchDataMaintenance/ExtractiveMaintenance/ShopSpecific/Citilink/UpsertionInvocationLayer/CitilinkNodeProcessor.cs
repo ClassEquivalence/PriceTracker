@@ -47,7 +47,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             while (unprocessedLocations.Count > 0)
             {
                 var locationsProcessingResult = await ProcessLocationsToNodeAsync
-                    (unprocessedNode, unprocessedNode.LocationsList.ToList(), quota,
+                    (unprocessedNode, unprocessedLocations, quota,
                     cancellationToken);
                 switch (locationsProcessingResult)
                 {
