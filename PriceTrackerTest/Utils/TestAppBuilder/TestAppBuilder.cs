@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PriceTracker;
 using PriceTracker.Core.App;
@@ -18,7 +20,10 @@ namespace PriceTrackerTest.Utils.TestAppBuilder
         }
         public TestApp BuildTestApp(ITestOutputHelper testOutputHelper)
         {
-            IServiceCollection services = new ServiceCollection();
+            var builder = Host.CreateApplicationBuilder();
+            
+
+            IServiceCollection services = builder.Services;
             UseTestStageRepository(services);
 
             UseTestLogger(services, testOutputHelper);
@@ -26,6 +31,7 @@ namespace PriceTrackerTest.Utils.TestAppBuilder
             UseMerchDataMaintenance(services);
             UseOptions(services);
             var provider = services.BuildServiceProvider();
+            builder.Build();
             TestApp app = new(provider);
             return app;
         }
@@ -39,7 +45,7 @@ namespace PriceTrackerTest.Utils.TestAppBuilder
         protected void UseTestLogger(IServiceCollection services, ITestOutputHelper helper)
         {
             services.AddSerilog((sp, lc) => lc
-            .MinimumLevel.Verbose()
+            .ReadFrom.Configuration(sp.GetRequiredService<IConfiguration>())
                 .Enrich.FromLogContext()
                 .Enrich.With(new ShortTypeNameEnricher())
                 .WriteTo.Sink(new TestOutputAdapterSink(helper)));
