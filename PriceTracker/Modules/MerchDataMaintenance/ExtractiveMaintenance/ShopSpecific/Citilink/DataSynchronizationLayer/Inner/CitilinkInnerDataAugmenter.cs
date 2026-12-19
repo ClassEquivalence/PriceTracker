@@ -33,8 +33,8 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
         public async Task AugmentNodeAsync(CitilinkNode node, CitilinkParsingSnapshot nodeDataSnapshot)
         {
-            _logger?.LogTrace($"{nameof(CitilinkInnerDataAugmenter)}, {nameof(AugmentNodeAsync)}:" +
-                $" Node data's being augmented.");
+            _logger?.LogTrace("{AugmentNodeAsync}: Node ({Url}) data's being augmented.",
+                nameof(AugmentNodeAsync), node.DefaultLocation.Url);
 
             var purgedSnapshot = PurgeRepetitions(nodeDataSnapshot);
 
@@ -96,6 +96,13 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
         {
             if (node.NodeType != CitilinkNodeType.MerchCatalog)
                 throw new ArgumentException();
+            _logger?.LogTrace("Trying to augment merch node ({Url}) with scrape targets.", 
+                node.DefaultLocation.Url);
+
+            _logger?.LogTrace("Merch node scrape targets augmentation state is " +
+                "{MerchNodeScrapeTargetsAugmentationState}, " +
+                "snapshot's NodeMerchesCount is {NodeMerchesCount}",
+                node.MerchNodeScrapeTargetsAugmentationState, snapshot.NodeMerchesCount);
 
             switch (node.MerchNodeScrapeTargetsAugmentationState)
             {
@@ -127,6 +134,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
             void FullyAugment()
             {
+                _logger?.LogTrace("Merch node scrape targets get fully augmented");
                 var mainTarget = node.DefaultLocation;
                 string categorySlug = node.CategorySlug;
 
@@ -151,6 +159,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
 
             void AugmentOneJson()
             {
+                _logger?.LogTrace("Merch node gets augmented with one json");
                 var mainTarget = node.DefaultLocation;
                 string categorySlug = node.CategorySlug;
                 CitilinkScrapeTarget target = new CitilinkScrapeMerchJsonTarget

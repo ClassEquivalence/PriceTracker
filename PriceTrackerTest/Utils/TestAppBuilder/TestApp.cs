@@ -61,6 +61,11 @@ namespace PriceTrackerTest.Utils.TestAppBuilder
             initializer.EnsureInitialized();
         }
 
+        public CitilinkNodeProcessor ProvideNodeProcessor()
+        {
+            return ProvideService<CitilinkNodeProcessor>();
+        }
+
         private T ProvideService<T>()
         {
             var service = _appServiceProvider.GetService<T>();
