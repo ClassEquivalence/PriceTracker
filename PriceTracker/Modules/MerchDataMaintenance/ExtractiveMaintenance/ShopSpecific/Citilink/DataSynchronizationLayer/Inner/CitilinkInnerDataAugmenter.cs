@@ -178,6 +178,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             purged.Type = snapshot.Type;
             purged.DescendantNodeUrls = snapshot.DescendantNodeUrls?.DistinctBy(dn => dn).ToList();
             purged.Merches = snapshot.Merches?.DistinctBy(m => m.CitilinkId).ToList();
+            purged.NodeMerchesCount = snapshot.NodeMerchesCount;
 
             var snapshotMerchesCount = snapshot.Merches?.Count ?? 0;
             var purgedSnapshotMerchesCount = purged.Merches?.Count ?? 0;
