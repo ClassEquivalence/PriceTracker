@@ -124,7 +124,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
             }
         }
 
-        private async Task EnsureInitializedAsync()
+        public async Task EnsureInitializedAsync()
         {
             if (initializationEnsured)
                 return;

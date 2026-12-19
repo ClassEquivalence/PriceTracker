@@ -26,7 +26,7 @@ namespace PriceTrackerTest.Utils.TestAppBuilder.Repository
             {
                 DataSource = "TestDatabase",
                 Mode = SqliteOpenMode.Memory,
-                Cache = SqliteCacheMode.Private
+                Cache = SqliteCacheMode.Shared
             };
             var connectionString = connectionStringBuilder.ToString();
 
@@ -83,6 +83,8 @@ namespace PriceTrackerTest.Utils.TestAppBuilder.Repository
             services.AddSingleton<IMerchRepositoryAdapter, MerchRepositoryAdapter>();
             services.AddSingleton<IMerchDataMaintenanceRepositoryAdapter,
                 MerchDataMaintenanceRepositoryAdapter>();
+            services.AddSingleton<ICitilinkCycleControlRepositoryAdapter,
+                CitilinkCycleControlRepositoryAdapter>();
             return services;
         }
 

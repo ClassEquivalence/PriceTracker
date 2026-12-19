@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository;
 using PriceTracker.Modules.Repository.DataAccess.EFCore;
 using PriceTracker.Modules.Repository.Facade.FacadeInterfaces;
 
@@ -8,10 +9,13 @@ namespace PriceTracker.Modules.Repository
     {
         private readonly IShopRepositoryFacade _shopRepository;
         private readonly IDbContextFactory<PriceTrackerContext> _factory;
+        private readonly ICitilinkCycleControlRepositoryAdapter _cycleControlRepository;
         public RepositoryInitializer(IShopRepositoryFacade repository,
+            ICitilinkCycleControlRepositoryAdapter cycleControlRepository,
             IDbContextFactory<PriceTrackerContext> factory)
         {
             _shopRepository = repository;
+            _cycleControlRepository = cycleControlRepository;
             _factory = factory;
         }
         public void EnsureInitialized()
@@ -21,7 +25,10 @@ namespace PriceTracker.Modules.Repository
                 context.Database.EnsureCreated();
             }
             // Костыль! Wait лучше не использовать обычно!
-            _shopRepository.EnsureCitilinkInitializedAsync().Wait();
+            var ensureShopRepositoryTask = _shopRepository.EnsureCitilinkInitializedAsync();
+            var ensureCycleControlRepositoryTask = _cycleControlRepository.EnsureInitializedAsync();
+            ensureShopRepositoryTask.Wait();
+            ensureCycleControlRepositoryTask.Wait();
         }
     }
 }

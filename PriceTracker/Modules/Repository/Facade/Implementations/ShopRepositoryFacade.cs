@@ -21,6 +21,7 @@ namespace PriceTracker.Modules.Repository.Facade.Implementations
             {
                 context.Shops.Add(new("Citilink"));
             }
+            await context.SaveChangesAsync();
         }
     }
 }

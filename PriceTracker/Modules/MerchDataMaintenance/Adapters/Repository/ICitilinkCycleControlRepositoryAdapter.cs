@@ -9,5 +9,6 @@
             GetAllowedCycleStartTime();
         public Task<bool> IsFullCycleCompletedAsync();
         public Task MarkFullCycleCompletionAsync(bool isCompleted);
+        public Task EnsureInitializedAsync();
     }
 }
