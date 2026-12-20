@@ -33,10 +33,16 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSp
             {
                 var unprocessedNode = await _treeRepository.GetUnprocessedNodeAsync();
 
-                if (unprocessedNode == null || cancellationToken.IsCancellationRequested)
+                if (unprocessedNode == null)
                 {
                     _logger?.LogInformation("Partial cycle ends: no unprocessed node can be taken");
                     return (PartialCycleStopReason.NoUnprocessedNodesRemain,
+                        quota.RequestsRemainingCount - requestsLimitPerCycle);
+                }
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    _logger?.LogInformation("Partial cycle ends: cycle cancellation was requested");
+                    return (PartialCycleStopReason.CancellationRequested,
                         quota.RequestsRemainingCount - requestsLimitPerCycle);
                 }
 
