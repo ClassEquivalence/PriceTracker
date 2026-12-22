@@ -60,6 +60,13 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
         {
             while (true)
             {
+                var (partialAvailableAt, _) = await 
+                    _cycleControlRepository.GetAllowedCycleStartTime();
+                _logger?.LogInformation("Partial cycle will have " +
+                    "started at {partialAvailableAt}",
+                    partialAvailableAt.ToUniversalTime());
+                await WaitUntilTime.WaitUntil(partialAvailableAt, cancellationToken);
+
                 _logger?.LogDebug("Trying to run partial cycle...");
                 var partialStopReason = await TryRunPartialCycleAsync(cancellationToken);
                 _logger?.LogTrace("partial cycle just completed. Its stop reason is {partialStopReason}", 
@@ -75,12 +82,6 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common
                         {
                             _logger?.LogInformation("Partial cycle stopped running");
                         }
-                            var (partialAvailableAt, _) =
-                                await _cycleControlRepository.GetAllowedCycleStartTime();
-                        _logger?.LogInformation
-                            ("Partial cycle will have started at {partialAvailableAt}", 
-                            partialAvailableAt.ToUniversalTime());
-                        await WaitUntilTime.WaitUntil(partialAvailableAt, cancellationToken);
                         break;
 
                     case PartialCycleStopReason.NoUnprocessedNodesRemain:
