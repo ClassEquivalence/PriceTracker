@@ -1,4 +1,4 @@
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer.Inner;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer.TypeClassification;
 
 namespace PriceTrackerTest.UnitTests.Modules.MerchDataMaintenance.ParsingLayer;
 

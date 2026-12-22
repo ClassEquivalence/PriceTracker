@@ -14,7 +14,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
         private readonly ILogger? _logger;
         bool initializationEnsured;
 
-        public CitilinkCycleControlRepositoryAdapter(IDbContextFactory<PriceTrackerContext> 
+        public CitilinkCycleControlRepositoryAdapter(IDbContextFactory<PriceTrackerContext>
             contextFactory, IOptions<CitilinkUpsertionOptions> options,
             ILogger<CitilinkCycleControlRepositoryAdapter> logger)
         {
@@ -24,18 +24,18 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
             initializationEnsured = false;
         }
 
-        public async Task<(DateTime partialAvailableAt, DateTime fullAvailableAt)> 
+        public async Task<(DateTime partialAvailableAt, DateTime fullAvailableAt)>
             GetAllowedCycleStartTime()
         {
             await EnsureInitializedAsync();
             var context = await _contextFactory.CreateDbContextAsync();
             var execState = await context.CitilinkParsingExecutionStateEntity.SingleAsync();
-            
+
             var whenPartialAvailable = execState.LastTimePartialStarted +
                 TimeSpan.FromHours(_options.MaxPageRequestsPerTime);
             var whenFullAvailable = execState.LastTimeFullStarted +
                 TimeSpan.FromDays(_options.CitilinkPriceUpdatePeriod);
-            return (whenPartialAvailable ?? DateTime.UtcNow, 
+            return (whenPartialAvailable ?? DateTime.UtcNow,
                 whenFullAvailable ?? DateTime.UtcNow);
         }
 
@@ -76,7 +76,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
             var executionState = await dbContext.CitilinkParsingExecutionStateEntity
                 .SingleAsync();
 
-            var allowedFullStartTime = executionState.LastTimeFullStarted + 
+            var allowedFullStartTime = executionState.LastTimeFullStarted +
                 TimeSpan.FromHours(_options.CitilinkPriceUpdatePeriod) ?? DateTime.UtcNow;
             var allowedPartialStartTime = executionState.LastTimePartialStarted +
                 TimeSpan.FromHours(_options.MaxPageRequestsPerTime) ?? DateTime.UtcNow;
@@ -104,7 +104,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
                 < DateTime.UtcNow || lastTimePartialStarted is null)
             {
                 executionState.LastTimePartialStarted = DateTime.UtcNow;
-                executionState.PartialCycleRemainingRequestsQuota = 
+                executionState.PartialCycleRemainingRequestsQuota =
                     _options.MaxPageRequestsPerTime;
                 await dbContext.SaveChangesAsync();
                 _logger?.LogDebug("Request quota got renewed and now it is {MaxPageRequestsPerTime}.",
@@ -141,7 +141,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository
                 await dbContext.SaveChangesAsync();
 
             }
-            else if(count != 1)
+            else if (count != 1)
                 throw new InvalidOperationException();
 
             initializationEnsured = true;

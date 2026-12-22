@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.UpsertionInvocationLayer;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer;
 using PriceTrackerTest.Utils.Logging;
 using PriceTrackerTest.Utils.TestAppBuilder;
 using Xunit.Abstractions;

@@ -1,14 +1,14 @@
 ﻿using PriceTracker.Core.Configuration.ProvidedWithDI;
 using PriceTracker.Core.Configuration.ProvidedWithDI.Options;
 using PriceTracker.Core.Logging;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common.CommonLayers.CoordinationLayer;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.DataSynchronizationLayer.Inner;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.DataSynchronizationLayer.Upsertion;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer.Inner;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ParsingLayer.Inner.Parsers;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.ScrapingLayer;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.ShopSpecific.Citilink.UpsertionInvocationLayer;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.DataAccumulationLayer;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.DataAccumulationLayer.Upsertion;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer.TypeClassification;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer.TypeSpecificParsers;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer;
 using PriceTracker.Modules.MerchDataMaintenance.Facade;
 using Serilog;
 
@@ -92,7 +92,7 @@ namespace PriceTracker.Core.App
             collection.AddSingleton<CitilinkNodeProcessor>();
             collection.AddSingleton<CitilinkPartialCycleExecutor>();
             collection.AddSingleton<FullCycleService>();
-            collection.AddSingleton<UpsertionService>();
+            collection.AddSingleton<CitilinkUpsertionService>();
             //collection.AddSingleton<IMerchDataProviderFacade, MerchDataProviderFacade>();
             collection.AddHostedService<MerchDataProviderFacade>();
         }

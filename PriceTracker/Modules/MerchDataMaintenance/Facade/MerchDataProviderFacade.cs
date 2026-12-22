@@ -1,7 +1,8 @@
 ﻿using Microsoft.Extensions.Options;
 using PriceTracker.Core.Configuration.ProvidedWithDI;
 using PriceTracker.Core.Configuration.ProvidedWithDI.Options;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Common.CommonLayers.CoordinationLayer;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink;
+
 
 
 /*
@@ -15,7 +16,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Facade
     /// </summary>
     public class MerchDataProviderFacade : IMerchDataProviderFacade
     {
-        private UpsertionService _scheduledUpserter;
+        private CitilinkUpsertionService _scheduledUpserter;
         private readonly ILogger _logger;
         private readonly MerchUpsertionOptions _options;
         private readonly IAppEnvironment _appEnvironment;
@@ -23,7 +24,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.Facade
 
         public MerchDataProviderFacade(ILogger<MerchDataProviderFacade> logger,
             IOptions<MerchUpsertionOptions> options, IAppEnvironment appEnvironment,
-            UpsertionService upsertionService)
+            CitilinkUpsertionService upsertionService)
         {
             _options = options.Value;
             _appEnvironment = appEnvironment;
