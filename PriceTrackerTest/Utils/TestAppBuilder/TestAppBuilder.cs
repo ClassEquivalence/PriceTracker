@@ -21,7 +21,7 @@ namespace PriceTrackerTest.Utils.TestAppBuilder
         public TestApp BuildTestApp(ITestOutputHelper testOutputHelper)
         {
             var builder = Host.CreateApplicationBuilder();
-            
+
 
             IServiceCollection services = builder.Services;
             UseTestStageRepository(services);

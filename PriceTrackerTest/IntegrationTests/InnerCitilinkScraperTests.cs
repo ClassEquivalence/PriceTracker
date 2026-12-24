@@ -1,5 +1,5 @@
-﻿using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer.Models;
+﻿using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer.Models;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer.Models;
 
 namespace PriceTrackerTest.IntegrationTests

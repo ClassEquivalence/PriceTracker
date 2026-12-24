@@ -1,12 +1,7 @@
-﻿using PriceTrackerTest.Utils.TestAppBuilder;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Xunit.Abstractions;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer.Models;
+﻿using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer.Models;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer.Models;
+using PriceTrackerTest.Utils.TestAppBuilder;
+using Xunit.Abstractions;
 
 namespace PriceTrackerTest.IntegrationTests.UpsertionInvocationIntegrationTests
 {

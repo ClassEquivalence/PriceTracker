@@ -1,12 +1,12 @@
 ﻿using Moq;
 using PriceTracker.Modules.MerchDataMaintenance.Adapters.Repository;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.DataAccumulationLayer;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.CycleExecutionLayer.Models;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.DataAccumulationLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.DataAccumulationLayer.Upsertion;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer.Models;
-using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer.Models;
 using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ParsingLayer.TypeClassification;
+using PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citilink.ScrapingLayer.Models;
 
 namespace PriceTrackerTest.UnitTests.Modules.MerchDataMaintenance.DataSynchronizationLayer
 {
