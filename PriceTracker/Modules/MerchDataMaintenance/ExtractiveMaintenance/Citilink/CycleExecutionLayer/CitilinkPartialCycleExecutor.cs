@@ -38,13 +38,13 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citili
                 {
                     _logger?.LogInformation("Partial cycle ends: no unprocessed node can be taken");
                     return (PartialCycleStopReason.NoUnprocessedNodesRemain,
-                        quota.RequestsRemainingCount - requestsLimitPerCycle);
+                        requestsLimitPerCycle - quota.RequestsRemainingCount);
                 }
                 if (cancellationToken.IsCancellationRequested)
                 {
                     _logger?.LogInformation("Partial cycle ends: cycle cancellation was requested");
                     return (PartialCycleStopReason.CancellationRequested,
-                        quota.RequestsRemainingCount - requestsLimitPerCycle);
+                        requestsLimitPerCycle - quota.RequestsRemainingCount);
                 }
 
                 var nodeProcessingResult = await _nodeProcessor.
@@ -58,17 +58,17 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citili
                     case NodeProcessingStatus.RequestsQuotaExhausted:
                         _logger?.LogInformation("Partial cycle ends: requests quota exhausted");
                         return (PartialCycleStopReason.RequestQuotaExhausted,
-                        quota.RequestsRemainingCount - requestsLimitPerCycle);
+                        requestsLimitPerCycle - quota.RequestsRemainingCount);
                         break;
                     case NodeProcessingStatus.UnexpectedResponse:
                         _logger?.LogInformation("Partial cycle ends: unallowed response has been received");
                         return (PartialCycleStopReason.UnallowedResponse,
-                        quota.RequestsRemainingCount - requestsLimitPerCycle);
+                        requestsLimitPerCycle - quota.RequestsRemainingCount);
                         break;
                     case NodeProcessingStatus.CancellationRequested:
                         _logger?.LogInformation("Partial cycle ends: cycle cancellation was requested");
                         return (PartialCycleStopReason.CancellationRequested,
-                        quota.RequestsRemainingCount - requestsLimitPerCycle);
+                        requestsLimitPerCycle - quota.RequestsRemainingCount);
                     case not NodeProcessingStatus.Processed:
                         throw new InvalidOperationException();
                         break;
@@ -76,7 +76,7 @@ namespace PriceTracker.Modules.MerchDataMaintenance.ExtractiveMaintenance.Citili
             }
             _logger?.LogInformation("Partial cycle ends: requests quota exhausted");
             return (PartialCycleStopReason.RequestQuotaExhausted,
-                quota.RequestsRemainingCount - requestsLimitPerCycle);
+                requestsLimitPerCycle - quota.RequestsRemainingCount);
         }
     }
 }
